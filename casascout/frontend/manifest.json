@@ -1,0 +1,21 @@
+﻿{
+  "name": "CasaScout - Find Your Perfect Home in Kenya",
+  "short_name": "CasaScout",
+  "description": "Find bedsitters, apartments, and commercial spaces for rent across Kenya",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#667eea",
+  "icons": [
+    {
+      "src": "images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

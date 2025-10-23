@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CasaScout - Find your perfect home in Kenya. Browse bedsitters, apartments, single rooms, and commercial spaces for rent in Nairobi, Nakuru, Mombasa, and other Kenyan cities.">
+    <meta name="keywords" content="kenya house rent, nairobi apartments, nakuru bedsitter, house hunting kenya, rent house kenya, apartments nairobi, rental homes kenya, bedsitter nairobi, single room nakuru">
+    <meta name="author" content="CasaScout">
+    
+    <!-- Kenyan Location Specific Meta Tags -->
+    <meta name="geo.region" content="KE" />
+    <meta name="geo.placename" content="Nairobi" />
+    <meta name="geo.position" content="-1.286389;36.817223" />
+    <meta name="ICBM" content="-1.286389, 36.817223" />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="CasaScout - Find Your Perfect Home in Kenya">
+    <meta property="og:description" content="Find bedsitters, apartments, single rooms and commercial spaces for rent across Kenya. Search in Nairobi, Nakuru, Mombasa and more.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://casascout.com">
+    <meta property="og:image" content="https://casascout.com/images/og-image.jpg">
+    <meta property="og:site_name" content="CasaScout">
+    <meta property="og:locale" content="en_KE">
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CasaScout - Find Your Perfect Home in Kenya">
+    <meta name="twitter:description" content="Find your perfect home in Kenya. Browse bedsitters, apartments, and commercial spaces for rent.">
+    <meta name="twitter:image" content="https://casascout.com/images/og-image.jpg">
+    
+    <!-- Canonical -->
+    <link rel="canonical" href="https://casascout.com">
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "RealEstateAgent",
+        "name": "CasaScout",
+        "description": "Find your perfect home in Kenya. Browse bedsitters, apartments, and commercial spaces for rent.",
+        "url": "https://casascout.com",
+        "telephone": "+254-700-000000",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Kenya",
+            "addressLocality": "Nairobi",
+            "addressRegion": "Nairobi",
+            "postalCode": "00100",
+            "addressCountry": "KE"
+        },
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": "-1.286389",
+            "longitude": "36.817223"
+        },
+        "openingHours": "Mo-Su 00:00-23:59",
+        "areaServed": ["KE"],
+        "sameAs": [
+            "https://www.facebook.com/casascout",
+            "https://www.instagram.com/casascout"
+        ]
+    }
+    </script>
+    
+    <title>CasaScout - Find Your Perfect Home in Kenya | House Rentals in Nairobi, Nakuru</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Initial Account Type Modal -->
+    <div id="accountTypeModal" class="modal active">
+        <div class="modal-content">
+            <h2>Welcome to CasaScout</h2>
+            <p>Choose your account type to get started</p>
+            <div class="button-group">
+                <button id="tenantBtn" class="btn-primary">
+                    <i class="fas fa-search"></i> Tenant
+                </button>
+                <button id="lessorBtn" class="btn-secondary">
+                    <i class="fas fa-home"></i> Lessor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <span class="step-counter">Step <span id="currentStep">1</span>/5</span>
+            
+            <div id="authStep1">
+                <h2>Sign Up</h2>
+                <div class="social-auth">
+                    <button class="btn-google" id="googleAuth">
+                        <i class="fab fa-google"></i> Continue with Google
+                    </button>
+                    <button class="btn-microsoft" id="microsoftAuth">
+                        <i class="fab fa-microsoft"></i> Continue with Microsoft
+                    </button>
+                </div>
+                <div class="divider">OR</div>
+                <form id="authForm">
+                    <div class="form-group">
+                        <input type="email" id="email" placeholder="Email address" required>
+                    </div>
+                    <div class="form-group password-group">
+                        <input type="password" id="password" placeholder="Password" required>
+                        <span class="toggle-password" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    <div class="form-group" id="confirmPasswordGroup" style="display: none;">
+                        <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" id="phone" placeholder="Phone number" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Continue</button>
+                </form>
+                <p class="auth-switch">
+                    Already have an account? <a href="#" id="switchToLogin">Log in</a>
+                </p>
+            </div>
+
+            <!-- Additional steps will be dynamically loaded -->
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content text-center">
+            <div class="success-animation">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Setup Successful!</h2>
+            <p>Your account has been created successfully</p>
+            <button id="continueBtn" class="btn-primary">Get Started</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span id="toastMessage">Setup successful!</span>
+    </div>
+
+    <!-- Landing Page (Hidden initially) -->
+    <div id="landingPage" style="display: none;">
+        <header>
+            <nav>
+                <div class="logo">CasaScout</div>
+                <div class="nav-links">
+                    <a href="#search">Search</a>
+                    <a href="#how-it-works">How it Works</a>
+                    <a href="#contact">Contact</a>
+                </div>
+            </nav>
+        </header>
+        <main>
+            <!-- Search functionality will be implemented here -->
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="scripts/supabase.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/tenant.js"></script>
+    <script src="scripts/lessor.js"></script>
+    <script src="scripts/main.js"></script>
+</body>
+</html>

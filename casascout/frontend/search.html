@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CasaScout - Find Your Perfect Home</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-blue: #1e6fde; --primary-dark: #1557b0; --primary-light: #4a90e2;
+            --white: #ffffff; --gray-light: #e2e8f0; --text-dark: #2d3748; --text-light: #718096;
+            --error: #f56565;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f7fafc; }
+        .navbar { 
+            background: var(--white); 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+            padding: 1rem 2rem; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            position: relative;
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-blue); }
+        .search-container { 
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            max-width: 50%;
+        }
+        .search-bar { 
+            width: 100%;
+            position: relative;
+        }
+        .search-bar input { 
+            width: 100%; 
+            padding: 0.75rem 1rem; 
+            border: 2px solid var(--gray-light); 
+            border-radius: 25px; 
+            font-size: 1rem; 
+        }
+        .search-bar input:focus { 
+            outline: none; 
+            border-color: var(--primary-blue); 
+        }
+        .user-menu { position: relative; }
+        .avatar { 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 50%; 
+            background: var(--primary-blue); 
+            color: var(--white); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            font-weight: bold;
+            border: 2px solid var(--primary-blue);
+        }
+        .dropdown { 
+            position: absolute; 
+            top: 100%; 
+            right: 0; 
+            background: var(--white); 
+            border-radius: 8px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+            padding: 1rem; 
+            min-width: 200px; 
+            display: none; 
+            z-index: 1000; 
+        }
+        .dropdown.active { display: block; }
+        .dropdown-item { 
+            padding: 0.5rem 0; 
+            border-bottom: 1px solid var(--gray-light); 
+        }
+        .dropdown-item:last-child { 
+            border-bottom: none; 
+            color: var(--error);
+            cursor: pointer;
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+            border-top: 1px solid var(--gray-light);
+        }
+        .dropdown-item:last-child:hover {
+            color: var(--error);
+            background: #fee;
+        }
+        .user-details { margin-bottom: 0.5rem; }
+        .user-email { font-weight: 600; color: var(--text-dark); }
+        .user-type { font-size: 0.875rem; color: var(--text-light); }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .filters { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .filter-select { padding: 0.5rem 1rem; border: 2px solid var(--gray-light); border-radius: 8px; background: var(--white); }
+        .properties-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; }
+        .property-card { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease; }
+        .property-card:hover { transform: translateY(-5px); }
+        .property-image { width: 100%; height: 200px; background: var(--gray-light); background-size: cover; background-position: center; }
+        .property-content { padding: 1.5rem; }
+        .property-type { background: var(--primary-blue); color: var(--white); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; display: inline-block; margin-bottom: 0.5rem; }
+        .property-name { font-size: 1.25rem; font-weight: bold; margin-bottom: 0.5rem; color: var(--text-dark); }
+        .property-location { color: var(--text-light); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .property-price { font-size: 1.5rem; font-weight: bold; color: var(--primary-blue); }
+        .no-properties { text-align: center; padding: 3rem; color: var(--text-light); }
+        .loading { text-align: center; padding: 2rem; color: var(--text-light); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">CasaScout</div>
+        <div class="search-container">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by location, property type...">
+            </div>
+        </div>
+        <div class="user-menu">
+            <div class="avatar" id="userAvatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="dropdown" id="userDropdown">
+                <div class="dropdown-item user-details">
+                    <div class="user-email" id="userEmail">Loading...</div>
+                    <div class="user-type" id="userAccountType"></div>
+                </div>
+                <div class="dropdown-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="filters">
+            <select class="filter-select" id="locationFilter">
+                <option value="">All Locations</option>
+                <option value="Nairobi">Nairobi</option>
+                <option value="Nakuru">Nakuru</option>
+                <option value="Mombasa">Mombasa</option>
+                <option value="Kisumu">Kisumu</option>
+            </select>
+            <select class="filter-select" id="typeFilter">
+                <option value="">All Types</option>
+                <option value="bedsitter">Bedsitter</option>
+                <option value="single-room">Single Room</option>
+                <option value="one-bedroom">One Bedroom</option>
+                <option value="two-bedroom">Two Bedroom</option>
+            </select>
+            <select class="filter-select" id="priceFilter">
+                <option value="">Any Price</option>
+                <option value="0-10000">Under 10K</option>
+                <option value="10000-20000">10K-20K</option>
+                <option value="20000-30000">20K-30K</option>
+                <option value="30000-100000">30K+</option>
+            </select>
+        </div>
+
+        <div id="propertiesContainer">
+            <div class="loading">Loading properties...</div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://bmnzuewzbuepihwcmmpo.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtbnp1ZXd6YnVlcGlod2NtbXBvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk5ODkzOTEsImV4cCI6MjA3NTU2NTM5MX0.OGdnbzekrO4Ny0R1g8gXKAE5K62JoSuOjZI0w0xedz0';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function init() {
+            await checkAuth();
+            loadProperties();
+            bindEventListeners();
+        }
+
+        async function checkAuth() {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Load user profile
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+
+            if (profile) {
+                document.getElementById('userEmail').textContent = profile.email;
+                document.getElementById('userAccountType').textContent = 
+                    profile.account_type === 'tenant' ? 'Tenant Account' : 'Lessor Account';
+                
+                // Set avatar initial
+                const avatar = document.getElementById('userAvatar');
+                avatar.textContent = profile.email.charAt(0).toUpperCase();
+                avatar.style.background = `linear-gradient(135deg, #${Math.floor(Math.random()*16777215).toString(16)}, #${Math.floor(Math.random()*16777215).toString(16)})`;
+            }
+        }
+
+        function bindEventListeners() {
+            // User dropdown
+            document.getElementById('userAvatar').addEventListener('click', () => {
+                document.getElementById('userDropdown').classList.toggle('active');
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await supabase.auth.signOut();
+                window.location.href = 'index.html';
+            });
+
+            // Search and filters
+            document.getElementById('searchInput').addEventListener('input', loadProperties);
+            document.getElementById('locationFilter').addEventListener('change', loadProperties);
+            document.getElementById('typeFilter').addEventListener('change', loadProperties);
+            document.getElementById('priceFilter').addEventListener('change', loadProperties);
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-menu')) {
+                    document.getElementById('userDropdown').classList.remove('active');
+                }
+            });
+        }
+
+        async function loadProperties() {
+            const searchTerm = document.getElementById('searchInput').value;
+            const location = document.getElementById('locationFilter').value;
+            const unitType = document.getElementById('typeFilter').value;
+            const priceRange = document.getElementById('priceFilter').value;
+
+            let query = supabase
+                .from('units')
+                .select('*')
+                .eq('is_active', true);
+
+            if (searchTerm) {
+                query = query.or(`name.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`);
+            }
+            if (location) {
+                query = query.ilike('location', `%${location}%`);
+            }
+            if (unitType) {
+                query = query.eq('unit_type', unitType);
+            }
+            if (priceRange) {
+                const [min, max] = priceRange.split('-').map(Number);
+                query = query.gte('rent_amount', min).lte('rent_amount', max);
+            }
+
+            const { data: properties, error } = await query;
+
+            const container = document.getElementById('propertiesContainer');
+            
+            if (error) {
+                container.innerHTML = '<div class="no-properties">Error loading properties</div>';
+                return;
+            }
+
+            if (!properties || properties.length === 0) {
+                container.innerHTML = '<div class="no-properties">No properties found matching your criteria</div>';
+                return;
+            }
+
+            container.innerHTML = properties.map(property => `
+                <div class="property-card">
+                    <div class="property-image" style="background-image: url('${property.photos && property.photos[0] ? property.photos[0] : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3'}')"></div>
+                    <div class="property-content">
+                        <div class="property-type">${property.unit_type.replace('-', ' ').toUpperCase()}</div>
+                        <div class="property-name">${property.name}</div>
+                        <div class="property-location">
+                            <i class="fas fa-map-marker-alt"></i> ${property.location}
+                        </div>
+                        <div class="property-price">KSH ${property.rent_amount.toLocaleString()}/month</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+</body>
+</html>
